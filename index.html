@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URL Encoder / Decoder</title>
+    <meta
+      name="description"
+      content="Encode dan decode URL strings dengan cepat dan akurat. Mendukung encodeURIComponent, encodeURI, dan full percent-encoding."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #fffdf5;
+        --fg: #1a1a1a;
+        --accent: #e8430a;
+        --green: #2d5f2d;
+        --muted: #8a8a80;
+        --border: #1a1a1a;
+        --card: #f7f3ea;
+        --input-bg: #ffffff;
+        --space-xs: clamp(4px, 1vw, 8px);
+        --space-sm: clamp(8px, 2vw, 16px);
+        --space-md: clamp(16px, 3vw, 24px);
+        --space-lg: clamp(24px, 4vw, 40px);
+        --space-xl: clamp(32px, 5vw, 64px);
+        --radius: 2px;
+        --font-display: "Space Grotesk", sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+        --border-w: 2px;
+      }
+
+      html {
+        font-size: 16px;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: var(--font-display);
+        background: var(--bg);
+        color: var(--fg);
+        min-height: 100vh;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* === LAYOUT === */
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 clamp(16px, 5vw, 60px);
+      }
+
+      /* === HEADER === */
+      header {
+        border-bottom: var(--border-w) solid var(--border);
+        padding: var(--space-md) 0;
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+      }
+
+      .logo-icon {
+        width: clamp(36px, 5vw, 48px);
+        height: clamp(36px, 5vw, 48px);
+        background: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--bg);
+      }
+
+      .logo h1 {
+        font-family: var(--font-mono);
+        font-size: clamp(16px, 2.5vw, 22px);
+        font-weight: 600;
+        letter-spacing: -0.5px;
+        line-height: 1.2;
+      }
+
+      .logo h1 span {
+        color: var(--accent);
+      }
+
+      .badge {
+        font-family: var(--font-mono);
+        font-size: clamp(10px, 1.2vw, 12px);
+        font-weight: 500;
+        background: var(--fg);
+        color: var(--bg);
+        padding: 4px 10px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      /* === MAIN === */
+      main {
+        padding: var(--space-lg) 0 var(--space-xl);
+      }
+
+      /* === MODE SELECTOR === */
+      .mode-bar {
+        display: flex;
+        gap: 0;
+        border: var(--border-w) solid var(--border);
+        margin-bottom: var(--space-lg);
+        flex-wrap: wrap;
+      }
+
+      .mode-btn {
+        flex: 1;
+        min-width: 120px;
+        padding: clamp(10px, 1.5vw, 14px) clamp(12px, 2vw, 20px);
+        font-family: var(--font-mono);
+        font-size: clamp(11px, 1.3vw, 13px);
+        font-weight: 500;
+        background: transparent;
+        border: none;
+        border-right: var(--border-w) solid var(--border);
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          color 0.15s;
+        color: var(--fg);
+        text-align: center;
+        min-height: 44px;
+      }
+
+      .mode-btn:last-child {
+        border-right: none;
+      }
+
+      .mode-btn:hover {
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .mode-btn.active {
+        background: var(--accent);
+        color: var(--bg);
+      }
+
+      /* === PANELS === */
+      .panels {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 0;
+        border: var(--border-w) solid var(--border);
+        min-height: 360px;
+      }
+
+      .panel {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-sm) var(--space-md);
+        border-bottom: var(--border-w) solid var(--border);
+        background: var(--card);
+        min-height: 48px;
+      }
+
+      .panel-label {
+        font-family: var(--font-mono);
+        font-size: clamp(11px, 1.3vw, 13px);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+      }
+
+      .panel-label i {
+        width: 16px;
+        height: 16px;
+      }
+
+      .panel-actions {
+        display: flex;
+        gap: var(--space-xs);
+      }
+
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        background: transparent;
+        border: var(--border-w) solid var(--border);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 0.15s,
+          color 0.15s;
+        color: var(--fg);
+        padding: 0;
+      }
+
+      .icon-btn:hover {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .icon-btn i {
+        width: 16px;
+        height: 16px;
+      }
+
+      .panel-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      textarea {
+        flex: 1;
+        width: 100%;
+        min-height: 280px;
+        padding: var(--space-md);
+        font-family: var(--font-mono);
+        font-size: clamp(13px, 1.4vw, 15px);
+        line-height: 1.7;
+        border: none;
+        outline: none;
+        resize: vertical;
+        background: var(--input-bg);
+        color: var(--fg);
+        word-break: break-all;
+      }
+
+      textarea::placeholder {
+        color: var(--muted);
+      }
+
+      /* === DIVIDER === */
+      .divider {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-sm);
+        padding: var(--space-sm);
+        border-left: var(--border-w) solid var(--border);
+        border-right: var(--border-w) solid var(--border);
+        background: var(--card);
+      }
+
+      .action-btn {
+        width: 44px;
+        height: 44px;
+        background: var(--fg);
+        color: var(--bg);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 0.15s,
+          transform 0.15s;
+        padding: 0;
+      }
+
+      .action-btn:hover {
+        background: var(--accent);
+        transform: scale(1.05);
+      }
+      .action-btn i {
+        width: 18px;
+        height: 18px;
+      }
+
+      /* === INFO BAR === */
+      .info-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-sm) var(--space-md);
+        border-top: var(--border-w) solid var(--border);
+        border-left: var(--border-w) solid var(--border);
+        border-right: var(--border-w) solid var(--border);
+        border-bottom: var(--border-w) solid var(--border);
+        border-top: none;
+        background: var(--card);
+        font-family: var(--font-mono);
+        font-size: clamp(10px, 1.2vw, 12px);
+        color: var(--muted);
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+      }
+
+      .info-bar .stat {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .info-bar .stat strong {
+        color: var(--fg);
+        font-weight: 600;
+      }
+
+      /* === REFERENCE TABLE === */
+      .ref-section {
+        margin-top: var(--space-xl);
+      }
+
+      .ref-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: var(--space-md);
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+      }
+
+      .ref-title {
+        font-family: var(--font-mono);
+        font-size: clamp(14px, 1.8vw, 18px);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+      }
+
+      .ref-title i {
+        color: var(--accent);
+        width: 20px;
+        height: 20px;
+      }
+
+      .ref-toggle {
+        font-family: var(--font-mono);
+        font-size: clamp(11px, 1.2vw, 12px);
+        padding: 8px 16px;
+        background: transparent;
+        border: var(--border-w) solid var(--border);
+        cursor: pointer;
+        color: var(--fg);
+        transition:
+          background 0.15s,
+          color 0.15s;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .ref-toggle:hover {
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .ref-table-wrap {
+        border: var(--border-w) solid var(--border);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .ref-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--font-mono);
+        font-size: clamp(12px, 1.3vw, 14px);
+      }
+
+      .ref-table thead {
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .ref-table th {
+        padding: clamp(8px, 1.5vw, 12px) clamp(10px, 2vw, 16px);
+        text-align: left;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        font-size: clamp(10px, 1.1vw, 11px);
+        white-space: nowrap;
+      }
+
+      .ref-table td {
+        padding: clamp(8px, 1.5vw, 12px) clamp(10px, 2vw, 16px);
+        border-bottom: 1px solid rgba(26, 26, 26, 0.1);
+        white-space: nowrap;
+      }
+
+      .ref-table tbody tr:hover {
+        background: var(--card);
+      }
+
+      .ref-table .char-col {
+        font-size: clamp(14px, 1.6vw, 18px);
+        font-weight: 600;
+        color: var(--accent);
+        min-width: 50px;
+        text-align: center;
+      }
+
+      .ref-table .encoded-col {
+        color: var(--green);
+        font-weight: 500;
+      }
+
+      /* === TOAST === */
+      .toast {
+        position: fixed;
+        bottom: var(--space-lg);
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: var(--fg);
+        color: var(--bg);
+        font-family: var(--font-mono);
+        font-size: clamp(12px, 1.3vw, 14px);
+        padding: 12px 24px;
+        z-index: 100;
+        opacity: 0;
+        transition:
+          transform 0.3s,
+          opacity 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+      }
+
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+
+      .toast i {
+        width: 16px;
+        height: 16px;
+        color: var(--accent);
+      }
+
+      /* === FOOTER === */
+      footer {
+        border-top: var(--border-w) solid var(--border);
+        padding: var(--space-md) 0;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-size: clamp(10px, 1.2vw, 12px);
+        color: var(--muted);
+        letter-spacing: 0.5px;
+      }
+
+      footer span {
+        color: var(--accent);
+      }
+
+      /* === RESPONSIVE === */
+
+      /* Mobile: stack panels vertically */
+      @media (max-width: 767px) {
+        .panels {
+          grid-template-columns: 1fr;
+        }
+
+        .divider {
+          flex-direction: row;
+          border-left: none;
+          border-right: none;
+          border-top: var(--border-w) solid var(--border);
+          border-bottom: var(--border-w) solid var(--border);
+          padding: var(--space-sm) var(--space-md);
+        }
+
+        textarea {
+          min-height: 180px;
+        }
+
+        .mode-btn {
+          min-width: 0;
+          flex: 1 1 calc(50% - 1px);
+        }
+        .mode-btn:nth-child(2) {
+          border-right: none;
+        }
+        .mode-btn:nth-child(3) {
+          border-top: var(--border-w) solid var(--border);
+        }
+        .mode-btn:nth-child(4) {
+          border-top: var(--border-w) solid var(--border);
+        }
+
+        .info-bar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+
+      /* Tablet adjustments */
+      @media (min-width: 768px) and (max-width: 1023px) {
+        textarea {
+          min-height: 260px;
+        }
+      }
+
+      /* Small mobile */
+      @media (max-width: 370px) {
+        .mode-btn {
+          font-size: 10px;
+          padding: 10px 8px;
+        }
+        .logo h1 {
+          font-size: 14px;
+        }
+      }
+
+      /* === SELECTION === */
+      ::selection {
+        background: var(--accent);
+        color: var(--bg);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <div class="header-inner">
+          <div class="logo">
+            <div class="logo-icon">
+              <i
+                data-lucide="link"
+                style="
+                  width: clamp(18px, 3vw, 24px);
+                  height: clamp(18px, 3vw, 24px);
+                "
+              ></i>
+            </div>
+            <h1>URL<span>//</span>CODEC</h1>
+          </div>
+          <div class="badge">Proyek #15</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <!-- Mode Selector -->
+        <div class="mode-bar" role="tablist" aria-label="Encoding mode">
+          <button
+            class="mode-btn active"
+            data-mode="component"
+            role="tab"
+            aria-selected="true"
+            id="mode-component"
+          >
+            encodeURIComponent
+          </button>
+          <button
+            class="mode-btn"
+            data-mode="uri"
+            role="tab"
+            aria-selected="false"
+            id="mode-uri"
+          >
+            encodeURI
+          </button>
+          <button
+            class="mode-btn"
+            data-mode="full"
+            role="tab"
+            aria-selected="false"
+            id="mode-full"
+          >
+            Full Encode
+          </button>
+          <button
+            class="mode-btn"
+            data-mode="base64"
+            role="tab"
+            aria-selected="false"
+            id="mode-base64"
+          >
+            Base64 URL
+          </button>
+        </div>
+
+        <!-- Panels -->
+        <div class="panels">
+          <!-- Input Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-label">
+                <i data-lucide="text-cursor-input"></i>
+                Input
+              </span>
+              <div class="panel-actions">
+                <button
+                  class="icon-btn"
+                  id="btn-paste"
+                  title="Tempel dari clipboard"
+                  aria-label="Tempel dari clipboard"
+                >
+                  <i data-lucide="clipboard-paste"></i>
+                </button>
+                <button
+                  class="icon-btn"
+                  id="btn-clear-input"
+                  title="Bersihkan input"
+                  aria-label="Bersihkan input"
+                >
+                  <i data-lucide="x"></i>
+                </button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <textarea
+                id="input-area"
+                placeholder="Ketik atau tempel teks/URL di sini..."
+                spellcheck="false"
+                aria-label="Input teks"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="divider">
+            <button
+              class="action-btn"
+              id="btn-encode"
+              title="Encode →"
+              aria-label="Encode teks"
+            >
+              <i data-lucide="arrow-right"></i>
+            </button>
+            <button
+              class="action-btn"
+              id="btn-decode"
+              title="← Decode"
+              aria-label="Decode teks"
+            >
+              <i data-lucide="arrow-left"></i>
+            </button>
+            <button
+              class="action-btn"
+              id="btn-swap"
+              title="Tukar input & output"
+              aria-label="Tukar input dan output"
+            >
+              <i data-lucide="arrow-left-right"></i>
+            </button>
+          </div>
+
+          <!-- Output Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-label">
+                <i data-lucide="terminal"></i>
+                Output
+              </span>
+              <div class="panel-actions">
+                <button
+                  class="icon-btn"
+                  id="btn-copy"
+                  title="Salin output"
+                  aria-label="Salin output ke clipboard"
+                >
+                  <i data-lucide="copy"></i>
+                </button>
+                <button
+                  class="icon-btn"
+                  id="btn-clear-output"
+                  title="Bersihkan output"
+                  aria-label="Bersihkan output"
+                >
+                  <i data-lucide="x"></i>
+                </button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <textarea
+                id="output-area"
+                placeholder="Hasil encode/decode akan muncul di sini..."
+                spellcheck="false"
+                aria-label="Output teks"
+                readonly
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Bar -->
+        <div class="info-bar">
+          <div style="display: flex; gap: var(--space-md); flex-wrap: wrap">
+            <span class="stat"
+              >Input: <strong id="stat-input-len">0</strong> karakter</span
+            >
+            <span class="stat"
+              >Output: <strong id="stat-output-len">0</strong> karakter</span
+            >
+            <span class="stat">Selisih: <strong id="stat-diff">0</strong></span>
+          </div>
+          <span class="stat"
+            >Mode: <strong id="stat-mode">encodeURIComponent</strong></span
+          >
+        </div>
+
+        <!-- Reference Table -->
+        <div class="ref-section">
+          <div class="ref-header">
+            <span class="ref-title">
+              <i data-lucide="book-open"></i>
+              Referensi Karakter URL
+            </span>
+            <button
+              class="ref-toggle"
+              id="btn-toggle-ref"
+              aria-expanded="false"
+            >
+              <i
+                data-lucide="chevron-down"
+                style="width: 14px; height: 14px"
+              ></i>
+              Tampilkan Tabel
+            </button>
+          </div>
+          <div class="ref-table-wrap" id="ref-table-wrap" style="display: none">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Karakter</th>
+                  <th>Encoded</th>
+                  <th>Deskripsi</th>
+                  <th>encodeURIComponent</th>
+                  <th>encodeURI</th>
+                </tr>
+              </thead>
+              <tbody id="ref-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <i data-lucide="check-circle"></i>
+      <span id="toast-msg">Disalin!</span>
+    </div>
+
+    <footer>
+      <div class="container">
+        <span>URL//CODEC</span> — Proyek #15 dari 200 &middot; 2026
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // Elements
+        const inputArea = document.getElementById("input-area");
+        const outputArea = document.getElementById("output-area");
+        const modeButtons = document.querySelectorAll(".mode-btn");
+        const btnEncode = document.getElementById("btn-encode");
+        const btnDecode = document.getElementById("btn-decode");
+        const btnSwap = document.getElementById("btn-swap");
+        const btnPaste = document.getElementById("btn-paste");
+        const btnCopy = document.getElementById("btn-copy");
+        const btnClearInput = document.getElementById("btn-clear-input");
+        const btnClearOutput = document.getElementById("btn-clear-output");
+        const btnToggleRef = document.getElementById("btn-toggle-ref");
+        const refTableWrap = document.getElementById("ref-table-wrap");
+        const refTableBody = document.getElementById("ref-table-body");
+        const statInputLen = document.getElementById("stat-input-len");
+        const statOutputLen = document.getElementById("stat-output-len");
+        const statDiff = document.getElementById("stat-diff");
+        const statMode = document.getElementById("stat-mode");
+        const toast = document.getElementById("toast");
+        const toastMsg = document.getElementById("toast-msg");
+
+        let currentMode = "component";
+        let refVisible = false;
+
+        // Character reference data
+        const charRef = [
+          {
+            char: " ",
+            encoded: "%20",
+            desc: "Spasi",
+            component: true,
+            uri: true,
+          },
+          {
+            char: "!",
+            encoded: "%21",
+            desc: "Tanda seru",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "#",
+            encoded: "%23",
+            desc: "Hash / Fragment",
+            component: true,
+            uri: true,
+          },
+          {
+            char: "$",
+            encoded: "%24",
+            desc: "Dolar",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "%",
+            encoded: "%25",
+            desc: "Persen",
+            component: true,
+            uri: true,
+          },
+          {
+            char: "&",
+            encoded: "%26",
+            desc: "Ampersand",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "'",
+            encoded: "%27",
+            desc: "Kutip tunggal",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "(",
+            encoded: "%28",
+            desc: "Kurung buka",
+            component: true,
+            uri: false,
+          },
+          {
+            char: ")",
+            encoded: "%29",
+            desc: "Kurung tutup",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "*",
+            encoded: "%2A",
+            desc: "Asterisk",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "+",
+            encoded: "%2B",
+            desc: "Plus",
+            component: true,
+            uri: false,
+          },
+          {
+            char: ",",
+            encoded: "%2C",
+            desc: "Koma",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "/",
+            encoded: "%2F",
+            desc: "Slash",
+            component: true,
+            uri: false,
+          },
+          {
+            char: ":",
+            encoded: "%3A",
+            desc: "Titik dua",
+            component: true,
+            uri: false,
+          },
+          {
+            char: ";",
+            encoded: "%3B",
+            desc: "Titik koma",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "=",
+            encoded: "%3D",
+            desc: "Sama dengan",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "?",
+            encoded: "%3F",
+            desc: "Tanda tanya",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "@",
+            encoded: "%40",
+            desc: "At",
+            component: true,
+            uri: false,
+          },
+          {
+            char: "[",
+            encoded: "%5B",
+            desc: "Kurung siku buka",
+            component: true,
+            uri: true,
+          },
+          {
+            char: "]",
+            encoded: "%5D",
+            desc: "Kurung siku tutup",
+            component: true,
+            uri: true,
+          },
+          {
+            char: "{",
+            encoded: "%7B",
+            desc: "Kurung kurawal buka",
+            component: true,
+            uri: true,
+          },
+          {
+            char: "}",
+            encoded: "%7D",
+            desc: "Kurung kurawal tutup",
+            component: true,
+            uri: true,
+          },
+        ];
+
+        // Build reference table
+        function buildRefTable() {
+          refTableBody.innerHTML = "";
+          charRef.forEach((r) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+        <td class="char-col">${r.char === " " ? "␣" : escapeHtml(r.char)}</td>
+        <td class="encoded-col">${r.encoded}</td>
+        <td>${r.desc}</td>
+        <td>${r.component ? "✓ Encode" : "— Tetap"}</td>
+        <td>${r.uri ? "✓ Encode" : "— Tetap"}</td>
+      `;
+            refTableBody.appendChild(tr);
+          });
+        }
+
+        function escapeHtml(s) {
+          const map = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;",
+          };
+          return s.replace(/[&<>"']/g, (c) => map[c]);
+        }
+
+        // Mode
+        modeButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            modeButtons.forEach((b) => {
+              b.classList.remove("active");
+              b.setAttribute("aria-selected", "false");
+            });
+            btn.classList.add("active");
+            btn.setAttribute("aria-selected", "true");
+            currentMode = btn.dataset.mode;
+            updateModeLabel();
+          });
+        });
+
+        function updateModeLabel() {
+          const labels = {
+            component: "encodeURIComponent",
+            uri: "encodeURI",
+            full: "Full Percent-Encode",
+            base64: "Base64 URL-Safe",
+          };
+          statMode.textContent = labels[currentMode] || currentMode;
+        }
+
+        // Encoding functions
+        function fullPercentEncode(str) {
+          return Array.from(new TextEncoder().encode(str))
+            .map((b) => "%" + b.toString(16).toUpperCase().padStart(2, "0"))
+            .join("");
+        }
+
+        function fullPercentDecode(str) {
+          try {
+            const bytes = [];
+            let i = 0;
+            while (i < str.length) {
+              if (str[i] === "%" && i + 2 < str.length) {
+                bytes.push(parseInt(str.substr(i + 1, 2), 16));
+                i += 3;
+              } else {
+                bytes.push(str.charCodeAt(i));
+                i++;
+              }
+            }
+            return new TextDecoder().decode(new Uint8Array(bytes));
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function base64UrlEncode(str) {
+          try {
+            const b64 = btoa(unescape(encodeURIComponent(str)));
+            return b64
+              .replace(/\+/g, "-")
+              .replace(/\//g, "_")
+              .replace(/=+$/, "");
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function base64UrlDecode(str) {
+          try {
+            let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+            while (b64.length % 4) b64 += "=";
+            return decodeURIComponent(escape(atob(b64)));
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function encode(str) {
+          try {
+            switch (currentMode) {
+              case "component":
+                return encodeURIComponent(str);
+              case "uri":
+                return encodeURI(str);
+              case "full":
+                return fullPercentEncode(str);
+              case "base64":
+                return base64UrlEncode(str);
+              default:
+                return encodeURIComponent(str);
+            }
+          } catch (e) {
+            return "⚠ Error: " + e.message;
+          }
+        }
+
+        function decode(str) {
+          try {
+            switch (currentMode) {
+              case "component":
+                return decodeURIComponent(str);
+              case "uri":
+                return decodeURI(str);
+              case "full":
+                return (
+                  fullPercentDecode(str) ?? "⚠ Error: Tidak dapat di-decode"
+                );
+              case "base64":
+                return (
+                  base64UrlDecode(str) ??
+                  "⚠ Error: Bukan Base64 URL-safe yang valid"
+                );
+              default:
+                return decodeURIComponent(str);
+            }
+          } catch (e) {
+            return "⚠ Error: " + e.message;
+          }
+        }
+
+        // Actions
+        btnEncode.addEventListener("click", () => {
+          const val = inputArea.value;
+          if (!val) return;
+          outputArea.value = encode(val);
+          updateStats();
+        });
+
+        btnDecode.addEventListener("click", () => {
+          const val = inputArea.value;
+          if (!val) return;
+          outputArea.value = decode(val);
+          updateStats();
+        });
+
+        btnSwap.addEventListener("click", () => {
+          const tmp = inputArea.value;
+          inputArea.value = outputArea.value;
+          outputArea.value = tmp;
+          updateStats();
+        });
+
+        btnPaste.addEventListener("click", async () => {
+          try {
+            const text = await navigator.clipboard.readText();
+            inputArea.value = text;
+            updateStats();
+            showToast("Teks ditempel dari clipboard");
+          } catch (e) {
+            showToast("Tidak dapat mengakses clipboard");
+          }
+        });
+
+        btnCopy.addEventListener("click", async () => {
+          const val = outputArea.value;
+          if (!val) return;
+          try {
+            await navigator.clipboard.writeText(val);
+            showToast("Disalin ke clipboard!");
+          } catch (e) {
+            outputArea.select();
+            document.execCommand("copy");
+            showToast("Disalin!");
+          }
+        });
+
+        btnClearInput.addEventListener("click", () => {
+          inputArea.value = "";
+          updateStats();
+        });
+
+        btnClearOutput.addEventListener("click", () => {
+          outputArea.value = "";
+          updateStats();
+        });
+
+        // Auto-encode on input (real-time)
+        inputArea.addEventListener("input", () => {
+          if (inputArea.value) {
+            outputArea.value = encode(inputArea.value);
+          } else {
+            outputArea.value = "";
+          }
+          updateStats();
+        });
+
+        // Stats
+        function updateStats() {
+          const il = inputArea.value.length;
+          const ol = outputArea.value.length;
+          statInputLen.textContent = il.toLocaleString("id-ID");
+          statOutputLen.textContent = ol.toLocaleString("id-ID");
+          const diff = ol - il;
+          statDiff.textContent =
+            (diff >= 0 ? "+" : "") + diff.toLocaleString("id-ID");
+        }
+
+        // Reference toggle
+        btnToggleRef.addEventListener("click", () => {
+          refVisible = !refVisible;
+          refTableWrap.style.display = refVisible ? "block" : "none";
+          btnToggleRef.setAttribute("aria-expanded", refVisible);
+          btnToggleRef.innerHTML = refVisible
+            ? '<i data-lucide="chevron-up" style="width:14px;height:14px"></i> Sembunyikan Tabel'
+            : '<i data-lucide="chevron-down" style="width:14px;height:14px"></i> Tampilkan Tabel';
+          lucide.createIcons();
+        });
+
+        // Toast
+        let toastTimer;
+        function showToast(msg) {
+          toastMsg.textContent = msg;
+          toast.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+        }
+
+        // Init
+        buildRefTable();
+        updateStats();
+        updateModeLabel();
+        lucide.createIcons();
+      })();
+    </script>
+  </body>
+</html>
